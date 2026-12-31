@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Вика, с Новым годом!</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#17213f;--snow:#f4f7ff;--gold:#ffc857;--berry:#d93a5e;--ink:#252a3d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:18px/1.6 Nunito,sans-serif;color:var(--snow);background:linear-gradient(var(--night),#34285a) fixed;text-align:center;overflow-x:hidden}
+h1,h2,.hand{font-family:Caveat,cursive;line-height:1.1}
+h1{font-size:clamp(3rem,13vw,7rem);color:var(--gold)}
+h2{font-size:2.6rem;margin-bottom:24px}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
+section{max-width:960px;margin:auto;padding:64px 16px}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px}
+button{font:700 1.05rem Nunito,sans-serif;background:var(--berry);color:#fff;border:0;border-radius:40px;padding:14px 28px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:36px 22px}
+.card{width:250px;background:#fff;color:var(--ink);padding:10px 10px 6px;transform:rotate(var(--r));transform-origin:top;animation:sway 5s ease-in-out infinite alternate;position:relative;cursor:pointer;border:0;border-radius:3px;box-shadow:0 12px 24px #0006}
+.card::before{content:"";position:absolute;top:-10px;left:50%;width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px 6px #ffc85799}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.card span{display:block;font:600 1.5rem Caveat,cursive;padding-top:4px}
+@keyframes sway{to{transform:rotate(calc(var(--r) * -1))}}
+dialog{margin:auto;border:0;background:none;max-width:95vw}
+dialog::backdrop{background:#000d}
+dialog img{max-width:92vw;max-height:88vh}
+.letter{background:var(--snow);color:var(--ink);max-width:620px;margin:auto;padding:32px 24px;border-radius:6px;text-align:left}
+.letter p{margin-bottom:14px}
+#wish{font-size:2rem;min-height:5rem;margin:20px 0;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.card{animation:none}canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<section class="hero">
+  <h1>Вика, с Новым годом!</h1>
+  <button id="open">Открыть подарок 🎁</button>
+</section>
+
+<main id="content" hidden>
+<section>
+  <h2>Наша гирлянда моментов</h2>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+<section>
+  <div class="letter">
+    <h2>Вика!</h2>
+    <p>Я очень рад, что ты когда-то не зассала со мной познакомиться. Это было одно из лучших твоих решений (и моё везение).</p>
+    <p>У меня с тобой самая крепкая и искренняя дружба. С тобой можно смеяться до слёз, молчать, есть прямо из сковородки и оставаться собой.</p>
+    <p>Мы кошмарили и будем продолжать кошмарить грязнулек Могилёва. В новом году объёмы только растут!</p>
+    <p>Желаю тебе высыпаться, вкусно есть, поменьше душных людей и побольше поводов ржать так, чтобы болел живот. Пусть всё задуманное получается, а если что-то пойдёт не так, ты знаешь, кому писать.</p>
+    <p class="hand" style="font-size:2rem">С Новым годом, бро ❤️</p>
+  </div>
+</section>
+
+<section>
+  <h2>Что тебя ждёт в 2027?</h2>
+  <p id="wish" class="hand" aria-live="polite">Жми и узнаешь</p>
+  <button id="predict">Получить предсказание</button>
+</section>
+</main>
+
+<dialog id="zoom"><img alt="Фото крупно"></dialog>
+
+<script>
+const captions=['Шеф оценил своё блюдо','Салон красоты на дому','Хлеб, суп и хитрый взгляд','Не будить. Вообще','Повелительница мангала','За нас!','Бантик решает','Смех без причины','Два красавчика'];
+const $=s=>document.querySelector(s);
+captions.forEach((t,i)=>{
+  const b=document.createElement('button');
+  b.className='card';
+  b.style.setProperty('--r',(i%2?2.5:-2.5)+'deg');
+  b.innerHTML=`<img src="photos/${i+1}.jpg" alt="${t}" loading="lazy"><span>${t}</span>`;
+  b.onclick=()=>{$('#zoom img').src=`photos/${i+1}.jpg`;$('#zoom').showModal()};
+  $('#gallery').append(b);
+});
+$('#zoom').onclick=()=>$('#zoom').close();
+
+const c=$('#sky'),x=c.getContext('2d');
+let sparks=[];
+const size=()=>{c.width=innerWidth;c.height=innerHeight};
+size();onresize=size;
+const flakes=Array.from({length:90},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.5+1}));
+function dot(px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+(function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  flakes.forEach(f=>{f.y+=f.r*.4;f.x+=Math.sin(f.y/40)*.3;if(f.y>c.height)f.y=-5;dot(f.x,f.y,f.r,'#fff9')});
+  sparks=sparks.filter(s=>--s.life>0);
+  sparks.forEach(s=>{s.x+=s.dx;s.y+=s.dy;s.dy+=.05;dot(s.x,s.y,2.5,s.col)});
+  requestAnimationFrame(draw);
+})();
+function boom(){
+  for(let k=0;k<5;k++)setTimeout(()=>{
+    const px=Math.random()*c.width,py=Math.random()*c.height*.6,col=`hsl(${Math.random()*360} 90% 65%)`;
+    for(let i=0;i<60;i++){const a=Math.random()*7,v=Math.random()*5;sparks.push({x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:70,col})}
+  },k*300);
+}
+$('#open').onclick=()=>{$('#content').hidden=false;boom();$('#gallery').scrollIntoView({behavior:'smooth'})};
+
+const wishes=['Грязнульки Могилёва в панике','Тебя ждёт очень вкусный шашлык','Деньги найдутся в старой куртке','Будет спонтанная поездка','Выспишься. Один раз, но отлично','Лучший друг будет должен тебе роллы'];
+let last;
+$('#predict').onclick=()=>{let w;do w=wishes[Math.random()*wishes.length|0];while(w===last);$('#wish').textContent=last=w;boom()};
+
+</script>
+</body>
+</html>
